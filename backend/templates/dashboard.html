@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% set page = "dashboard" %}
+{% block page_id %}dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header__title">📊 概览</div>
+    <div class="page-header__subtitle">每日 Agent 协作分析结果</div>
+</div>
+
+<div class="metrics" id="metrics">
+    <div class="metric-card"><div class="metric-card__label">总资产</div><div class="metric-card__value">—</div></div>
+    <div class="metric-card"><div class="metric-card__label">今日盈亏</div><div class="metric-card__value">—</div></div>
+    <div class="metric-card"><div class="metric-card__label">累计收益</div><div class="metric-card__value">—</div></div>
+    <div class="metric-card"><div class="metric-card__label">胜率</div><div class="metric-card__value">—</div></div>
+</div>
+
+<hr class="divider">
+
+<div class="section-label">Agent 执行状态</div>
+<div class="pipeline">
+    <span class="pipeline__node">✓ 行情</span>
+    <span class="pipeline__arrow">→</span>
+    <span class="pipeline__node">✓ 舆情</span>
+    <span class="pipeline__arrow">→</span>
+    <span class="pipeline__node">✓ 公告</span>
+    <span class="pipeline__arrow">→</span>
+    <span class="pipeline__node">✓ 资金流</span>
+    <span class="pipeline__arrow">→</span>
+    <span class="pipeline__node">✓ 风控</span>
+    <span class="pipeline__arrow">→</span>
+    <span class="pipeline__node">✓ 委员会</span>
+    <span class="pipeline__arrow">→</span>
+    <span class="pipeline__node">✓ 反思</span>
+</div>
+
+<hr class="divider">
+
+<div class="cols">
+    <div class="cols--left-2">
+        <div class="section-label">今日推荐</div>
+        <div class="card" id="decisions">
+            <div class="loading">加载中...</div>
+        </div>
+    </div>
+    <div class="cols--right-1">
+        <div class="section-label">当前持仓</div>
+        <div class="card" id="holdings">
+            <div class="loading">加载中...</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

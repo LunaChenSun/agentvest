@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+{% set page = "settings" %}
+{% block page_id %}settings{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header__title">⚙️ 系统设置</div>
+    <div class="page-header__subtitle">查看系统状态、调整 Agent 权重</div>
+</div>
+
+<!-- 系统状态 -->
+<div class="section-label">系统状态</div>
+<div class="card" id="system-status" style="margin-bottom:1.5rem;">
+    <div class="loading">加载中...</div>
+</div>
+
+<hr class="divider">
+
+<!-- API Key 配置 -->
+<div class="section-label">API Key 配置</div>
+<div class="card" style="margin-bottom:1.5rem;">
+    <div style="font-size:0.8125rem;color:var(--muted);margin-bottom:12px;">
+        至少配置一个 LLM 的 API Key 才能使用 Agent 分析功能。推荐使用 DeepSeek（便宜）。
+    </div>
+    <form id="api-keys-form">
+        <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px 12px;align-items:center;">
+            <label style="font-size:0.8125rem;font-weight:500;">默认 LLM</label>
+            <select id="cfg-default-llm" class="input" style="padding:6px 10px;">
+                <option value="deepseek">DeepSeek（推荐）</option>
+                <option value="openai">OpenAI</option>
+                <option value="qwen">通义千问</option>
+                <option value="claude">Claude</option>
+            </select>
+
+            <label style="font-size:0.8125rem;font-weight:500;">DeepSeek Key</label>
+            <div>
+                <input type="password" id="cfg-deepseek-key" class="input" placeholder="sk-..." style="margin-bottom:2px;">
+                <div style="font-size:0.6875rem;color:var(--faint);">获取地址: <a href="https://platform.deepseek.com" target="_blank" style="color:var(--primary);">platform.deepseek.com</a></div>
+            </div>
+
+            <label style="font-size:0.8125rem;font-weight:500;">OpenAI Key</label>
+            <div>
+                <input type="password" id="cfg-openai-key" class="input" placeholder="sk-..." style="margin-bottom:2px;">
+                <div style="font-size:0.6875rem;color:var(--faint);">获取地址: <a href="https://platform.openai.com" target="_blank" style="color:var(--primary);">platform.openai.com</a></div>
+            </div>
+
+            <label style="font-size:0.8125rem;font-weight:500;">通义千问 Key</label>
+            <div>
+                <input type="password" id="cfg-qwen-key" class="input" placeholder="sk-..." style="margin-bottom:2px;">
+                <div style="font-size:0.6875rem;color:var(--faint);">获取地址: <a href="https://dashscope.aliyun.com" target="_blank" style="color:var(--primary);">dashscope.aliyun.com</a></div>
+            </div>
+
+            <label style="font-size:0.8125rem;font-weight:500;">Claude Key</label>
+            <div>
+                <input type="password" id="cfg-claude-key" class="input" placeholder="sk-ant-..." style="margin-bottom:2px;">
+                <div style="font-size:0.6875rem;color:var(--faint);">获取地址: <a href="https://console.anthropic.com" target="_blank" style="color:var(--primary);">console.anthropic.com</a></div>
+            </div>
+
+            <label style="font-size:0.8125rem;font-weight:500;">Tushare Token</label>
+            <div>
+                <input type="password" id="cfg-tushare-token" class="input" placeholder="可选" style="margin-bottom:2px;">
+                <div style="font-size:0.6875rem;color:var(--faint);">可选，用于 Tushare 数据源。获取地址: <a href="https://tushare.pro" target="_blank" style="color:var(--primary);">tushare.pro</a></div>
+            </div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;align-items:center;">
+            <button type="submit" class="btn btn--primary">保存配置</button>
+            <span id="api-keys-status" style="font-size:0.8125rem;"></span>
+        </div>
+    </form>
+</div>
+
+<hr class="divider">
+
+<!-- Agent 管线 -->
+<div class="section-label">Agent 管线</div>
+<div class="card" style="margin-bottom:1.5rem;">
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <span style="font-size:0.75rem;padding:4px 10px;border-radius:4px;background:var(--primary-light);color:var(--primary);border:1px solid var(--primary-border);font-weight:500;">Market</span>
+        <span style="color:var(--faint);font-size:0.75rem;">→</span>
+        <span style="font-size:0.75rem;padding:4px 10px;border-radius:4px;background:var(--primary-light);color:var(--primary);border:1px solid var(--primary-border);font-weight:500;">News</span>
+        <span style="color:var(--faint);font-size:0.75rem;">+</span>
+        <span style="font-size:0.75rem;padding:4px 10px;border-radius:4px;background:var(--primary-light);color:var(--primary);border:1px solid var(--primary-border);font-weight:500;">Announcement</span>
+        <span style="color:var(--faint);font-size:0.75rem;">+</span>
+        <span style="font-size:0.75rem;padding:4px 10px;border-radius:4px;background:var(--primary-light);color:var(--primary);border:1px solid var(--primary-border);font-weight:500;">Capital Flow</span>
+        <span style="color:var(--faint);font-size:0.75rem;">→</span>
+        <span style="font-size:0.75rem;padding:4px 10px;border-radius:4px;background:var(--primary-light);color:var(--primary);border:1px solid var(--primary-border);font-weight:500;">Risk</span>
+        <span style="color:var(--faint);font-size:0.75rem;">→</span>
+        <span style="font-size:0.75rem;padding:4px 10px;border-radius:4px;background:var(--primary-light);color:var(--primary);border:1px solid var(--primary-border);font-weight:500;">Committee</span>
+        <span style="color:var(--faint);font-size:0.75rem;">→</span>
+        <span style="font-size:0.75rem;padding:4px 10px;border-radius:4px;background:var(--accent-light);color:var(--accent);border:1px solid rgba(13,148,136,0.2);font-weight:500;">Reflection</span>
+    </div>
+</div>
+
+<hr class="divider">
+
+<!-- 权重配置 -->
+<div class="section-label">权重配置</div>
+<div class="card" id="weights-form" style="margin-bottom:1.5rem;">
+    <div class="loading">加载中...</div>
+</div>
+
+<hr class="divider">
+
+<!-- 数据源 -->
+<div class="section-label">数据源</div>
+<div class="card" style="margin-bottom:1.5rem;overflow:hidden;">
+    <table class="table">
+        <thead><tr><th>数据源</th><th>用途</th><th>优先级</th></tr></thead>
+        <tbody>
+            <tr><td style="font-weight:500">Tushare</td><td style="color:var(--muted)">行情 / 资金流 / 新闻</td><td style="color:var(--primary);font-weight:500">主</td></tr>
+            <tr><td style="font-weight:500">AkShare</td><td style="color:var(--muted)">行情 / 板块</td><td style="color:var(--warning);font-weight:500">备用</td></tr>
+            <tr><td style="font-weight:500">东方财富</td><td style="color:var(--muted)">实时行情 / 北向 / 龙虎榜 / 日线</td><td style="color:var(--accent);font-weight:500">补充</td></tr>
+            <tr><td style="font-weight:500">新浪财经</td><td style="color:var(--muted)">日线行情 / 实时行情</td><td style="color:var(--success);font-weight:500">兜底</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<hr class="divider">
+
+<!-- 环境变量 -->
+<div class="section-label">环境变量</div>
+<div class="card" style="overflow:hidden;">
+    <table class="table">
+        <thead><tr><th>变量</th><th>说明</th></tr></thead>
+        <tbody>
+            <tr><td style="font-family:var(--font-mono);font-size:0.75rem">TUSHARE_TOKEN</td><td style="color:var(--muted)">Tushare Pro Token</td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:0.75rem">DEFAULT_LLM</td><td style="color:var(--muted)">默认 LLM 供应商 (openai / claude / deepseek / qwen)</td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:0.75rem">OPENAI_API_KEY</td><td style="color:var(--muted)">OpenAI API Key</td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:0.75rem">DEEPSEEK_API_KEY</td><td style="color:var(--muted)">DeepSeek API Key</td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:0.75rem">QWEN_API_KEY</td><td style="color:var(--muted)">通义千问 API Key</td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:0.75rem">INITIAL_CAPITAL</td><td style="color:var(--muted)">初始资金 (默认 500,000)</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    // 加载 API Key 配置
+    const apiKeysData = await fetchApi('/config/api-keys');
+    if (apiKeysData) {
+        document.getElementById('cfg-default-llm').value = apiKeysData.default_llm || 'deepseek';
+        // 只显示占位符，不显示实际值
+        if (apiKeysData.has_deepseek) document.getElementById('cfg-deepseek-key').placeholder = apiKeysData.deepseek_key || '已配置';
+        if (apiKeysData.has_openai) document.getElementById('cfg-openai-key').placeholder = apiKeysData.openai_key || '已配置';
+        if (apiKeysData.has_qwen) document.getElementById('cfg-qwen-key').placeholder = apiKeysData.qwen_key || '已配置';
+        if (apiKeysData.has_claude) document.getElementById('cfg-claude-key').placeholder = apiKeysData.claude_key || '已配置';
+    }
+
+    // 保存 API Key
+    document.getElementById('api-keys-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const statusEl = document.getElementById('api-keys-status');
+        const payload = {
+            default_llm: document.getElementById('cfg-default-llm').value,
+            deepseek_key: document.getElementById('cfg-deepseek-key').value,
+            openai_key: document.getElementById('cfg-openai-key').value,
+            qwen_key: document.getElementById('cfg-qwen-key').value,
+            claude_key: document.getElementById('cfg-claude-key').value,
+            tushare_token: document.getElementById('cfg-tushare-token').value,
+        };
+        statusEl.innerHTML = '<span class="spinner"></span> 保存中...';
+        statusEl.style.color = 'var(--muted)';
+        try {
+            const resp = await fetch('/api/config/api-keys', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+            const result = await resp.json();
+            if (resp.ok) {
+                statusEl.textContent = '✓ ' + (result.message || '保存成功');
+                statusEl.style.color = 'var(--success)';
+                // 清空输入框
+                ['cfg-deepseek-key', 'cfg-openai-key', 'cfg-qwen-key', 'cfg-claude-key', 'cfg-tushare-token'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el.value) el.value = '';
+                });
+            } else {
+                statusEl.textContent = '✗ ' + (result.detail || '保存失败');
+                statusEl.style.color = 'var(--danger)';
+            }
+        } catch (err) {
+            statusEl.textContent = '✗ 网络错误';
+            statusEl.style.color = 'var(--danger)';
+        }
+    });
+
+    // 系统状态
+    const statusEl = document.getElementById('system-status');
+    const status = await fetchApi('/system/status');
+    if (status) {
+        statusEl.innerHTML = `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div><div style="font-size:0.6875rem;color:var(--muted);margin-bottom:2px;">应用</div><div style="font-size:0.875rem;font-weight:600;">${status.app_name || 'AgentVest'} v${status.version || '—'}</div></div>
+                <div><div style="font-size:0.6875rem;color:var(--muted);margin-bottom:2px;">默认 LLM</div><div style="font-size:0.875rem;font-weight:600;font-family:var(--font-mono);">${status.default_llm || '—'}</div></div>
+                <div><div style="font-size:0.6875rem;color:var(--muted);margin-bottom:2px;">初始资金</div><div style="font-size:0.875rem;font-weight:600;font-family:var(--font-mono);">¥${(status.initial_capital || 0).toLocaleString()}</div></div>
+                <div><div style="font-size:0.6875rem;color:var(--muted);margin-bottom:2px;">当前资产</div><div style="font-size:0.875rem;font-weight:600;font-family:var(--font-mono);">¥${(status.current_assets || 0).toLocaleString()}</div></div>
+            </div>
+        `;
+    } else {
+        statusEl.innerHTML = '<div style="color:var(--muted);">无法获取系统状态</div>';
+    }
+
+    // 权重配置
+    const weightsEl = document.getElementById('weights-form');
+    const weights = await fetchApi('/weights');
+    if (weights) {
+        let html = '<div style="font-size:0.8125rem;color:var(--muted);margin-bottom:12px;">调整各 Agent 维度权重，总和应为 1.0</div>';
+        html += '<form id="weights-form-inner">';
+        for (const [key, value] of Object.entries(weights)) {
+            if (typeof value === 'object') {
+                html += `<div style="font-size:0.75rem;font-weight:600;margin:12px 0 4px;text-transform:uppercase;letter-spacing:0.04em;">${key}</div>`;
+                for (const [subKey, subValue] of Object.entries(value)) {
+                    if (typeof subValue === 'number') {
+                        html += `<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                            <span style="font-size:0.75rem;width:120px;">${subKey}</span>
+                            <input type="range" min="0" max="1" step="0.05" value="${subValue}" data-key="${key}" data-sub="${subKey}" style="flex:1;">
+                            <span style="font-size:0.75rem;font-family:var(--font-mono);width:40px;text-align:right;">${subValue.toFixed(2)}</span>
+                        </div>`;
+                    }
+                }
+            } else if (typeof value === 'number') {
+                html += `<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                    <span style="font-size:0.75rem;width:120px;">${key}</span>
+                    <input type="range" min="0" max="1" step="0.05" value="${value}" data-key="${key}" style="flex:1;">
+                    <span style="font-size:0.75rem;font-family:var(--font-mono);width:40px;text-align:right;">${value.toFixed(2)}</span>
+                </div>`;
+            }
+        }
+        html += '<div style="margin-top:12px;"><button type="submit" class="btn btn--primary">保存权重</button></div>';
+        html += '</form>';
+        weightsEl.innerHTML = html;
+
+        // 滑块联动
+        weightsEl.querySelectorAll('input[type="range"]').forEach(slider => {
+            slider.addEventListener('input', () => {
+                slider.nextElementSibling.textContent = parseFloat(slider.value).toFixed(2);
+            });
+        });
+
+        // 提交
+        document.getElementById('weights-form-inner').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const newWeights = {};
+            weightsEl.querySelectorAll('input[type="range"]').forEach(slider => {
+                const key = slider.dataset.key;
+                const sub = slider.dataset.sub;
+                const val = parseFloat(slider.value);
+                if (sub) {
+                    if (!newWeights[key]) newWeights[key] = {};
+                    newWeights[key][sub] = val;
+                } else {
+                    newWeights[key] = val;
+                }
+            });
+            const resp = await fetch('/api/weights', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newWeights) });
+            if (resp.ok) {
+                alert('权重已更新');
+            } else {
+                alert('更新失败');
+            }
+        });
+    } else {
+        weightsEl.innerHTML = '<div style="color:var(--muted);">无法获取权重配置</div>';
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AgentVest{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-page="{% block page_id %}{% endblock %}">
+    <div class="layout">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar__logo">📊 AgentVest</div>
+            <div class="sidebar__subtitle">AI 多智能体投资研究</div>
+
+            <nav class="sidebar__nav">
+                <a href="/" class="sidebar__link {% if page == 'index' %}sidebar__link--active{% endif %}">🏠 首页</a>
+                <a href="/dashboard" class="sidebar__link {% if page == 'dashboard' %}sidebar__link--active{% endif %}">📊 概览</a>
+                <a href="/analysis" class="sidebar__link {% if page == 'analysis' %}sidebar__link--active{% endif %}">🔍 股票分析</a>
+                <a href="/review" class="sidebar__link {% if page == 'review' %}sidebar__link--active{% endif %}">📝 复盘中心</a>
+                <a href="/settings" class="sidebar__link {% if page == 'settings' %}sidebar__link--active{% endif %}">⚙️ 系统设置</a>
+            </nav>
+
+            <div class="sidebar__section">Agent 管线</div>
+            <div class="sidebar__pipeline">
+                <span class="sidebar__agent">✓ 行情</span>
+                <span class="sidebar__agent">✓ 舆情</span>
+                <span class="sidebar__agent">✓ 公告</span>
+                <span class="sidebar__agent">✓ 资金流</span>
+                <span class="sidebar__agent">✓ 风控</span>
+                <span class="sidebar__agent">✓ 委员会</span>
+                <span class="sidebar__agent">✓ 反思</span>
+            </div>
+
+            <div class="sidebar__footer">LangGraph + FastAPI</div>
+        </aside>
+
+        <!-- 主内容 -->
+        <main class="main">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    <script src="/static/app.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

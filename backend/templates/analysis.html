@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% set page = "analysis" %}
+{% block page_id %}analysis{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header__title">🔍 股票分析</div>
+    <div class="page-header__subtitle">输入代码获取全方位 Agent 分析报告</div>
+</div>
+
+<div style="display:flex;gap:12px;margin-bottom:2rem;">
+    <input type="text" id="stock-code" class="input" placeholder="输入股票代码，如 600519" style="flex:1;">
+    <button id="analyze-btn" class="btn btn--primary">分析</button>
+</div>
+
+<div id="analysis-result">
+    <div style="text-align:center;padding:4rem 1rem;color:var(--faint);">
+        <div style="font-size:2.5rem;margin-bottom:0.75rem;">🔍</div>
+        <div style="font-size:0.9375rem;font-weight:600;color:var(--ink);margin-bottom:0.25rem;">输入股票代码开始分析</div>
+        <div style="font-size:0.8125rem;">支持沪深 A 股代码，如 600519、000001、300750</div>
+    </div>
+</div>
+{% endblock %}

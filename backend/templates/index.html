@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% set page = "index" %}
+
+{% block content %}
+<div style="text-align:center;padding:4rem 2rem;">
+    <div style="font-size:3rem;margin-bottom:1rem;">📊</div>
+    <div style="font-size:1.75rem;font-weight:700;color:var(--ink);margin-bottom:0.5rem;">AgentVest</div>
+    <div style="font-size:1rem;color:var(--muted);margin-bottom:2rem;">AI 多智能体投资研究系统</div>
+    <div style="font-size:0.875rem;color:var(--faint);max-width:560px;margin:0 auto;line-height:1.8;">
+        7 个专业 Agent 协作分析 A 股市场：行情分析、舆情监测、公告解析、资金流向追踪、风险评估、投资委员会投票、自我反思学习。
+    </div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:1rem;max-width:800px;margin:0 auto;">
+    <a href="/dashboard" class="btn btn--primary" style="justify-content:center;padding:1rem;">📊 概览</a>
+    <a href="/analysis" class="btn btn--primary" style="justify-content:center;padding:1rem;">🔍 股票分析</a>
+    <a href="/review" class="btn btn--primary" style="justify-content:center;padding:1rem;">📝 复盘中心</a>
+    <a href="/settings" class="btn btn--primary" style="justify-content:center;padding:1rem;">⚙️ 系统设置</a>
+</div>
+
+<hr class="divider">
+
+<div id="system-status" style="max-width:500px;margin:0 auto;text-align:center;">
+    <div class="section-label">系统状态</div>
+    <div class="metrics" style="grid-template-columns:repeat(3, 1fr);">
+        <div class="metric-card"><div class="metric-card__label">LLM</div><div class="metric-card__value" id="status-llm">—</div></div>
+        <div class="metric-card"><div class="metric-card__label">版本</div><div class="metric-card__value" id="status-version">—</div></div>
+        <div class="metric-card"><div class="metric-card__label">初始资金</div><div class="metric-card__value" id="status-capital">—</div></div>
+    </div>
+</div>
+
+<script>
+fetch('/api/system/status').then(r=>r.json()).then(d=>{
+    const s = d.data || d;
+    document.getElementById('status-llm').textContent = s.default_llm || '—';
+    document.getElementById('status-version').textContent = s.version || '—';
+    document.getElementById('status-capital').textContent = '¥' + (s.initial_capital || 0).toLocaleString();
+}).catch(()=>{});
+</script>
+{% endblock %}

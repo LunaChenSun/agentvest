@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% set page = "review" %}
+{% block page_id %}review{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header__title">📝 复盘中心</div>
+    <div class="page-header__subtitle">追踪策略表现，持续优化决策质量</div>
+</div>
+
+<div id="review-content">
+    <div class="loading">加载中...</div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    const container = document.getElementById('review-content');
+    const reflections = await fetchApi('/reflection/history?days=30');
+
+    if (!reflections || reflections.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-state__icon">📝</div>
+                <div class="empty-state__title">暂无复盘记录</div>
+                <div class="empty-state__desc">请先在概览页运行每日分析</div>
+                <a href="/dashboard" class="btn btn--primary" style="margin-top:1rem">🚀 去运行分析</a>
+            </div>
+        `;
+        return;
+    }
+
+    const latest = reflections[0] || {};
+
+    container.innerHTML = `
+        <!-- 统计 -->
+        <div class="metrics">
+            <div class="metric-card"><div class="metric-card__label">推荐总数</div><div class="metric-card__value">${latest.total_recommended || 0}</div></div>
+            <div class="metric-card"><div class="metric-card__label">胜率</div><div class="metric-card__value">${((latest.win_rate || 0) * 100).toFixed(0)}%</div></div>
+            <div class="metric-card"><div class="metric-card__label">平均收益</div><div class="metric-card__value">${formatPct(latest.avg_return || 0)}</div></div>
+            <div class="metric-card"><div class="metric-card__label">超额收益 α</div><div class="metric-card__value">${formatPct(latest.alpha || 0)}</div></div>
+        </div>
+
+        <hr class="divider">
+
+        <!-- 历史推荐 -->
+        <div class="section-label">历史推荐</div>
+        <div class="card" style="overflow-x:auto;">
+            ${(() => {
+                const allReviews = [];
+                reflections.forEach(r => {
+                    (r.details || []).forEach(d => {
+                        allReviews.push({ ...d, date: r.date });
+                    });
+                });
+
+                if (allReviews.length === 0) return '<div style="color:var(--muted);font-size:0.8125rem;">暂无推荐记录</div>';
+
+                return `<table class="table">
+                    <thead><tr><th>日期</th><th>代码</th><th>名称</th><th>操作</th><th>收益%</th><th>结果</th></tr></thead>
+                    <tbody>
+                        ${allReviews.map(r => {
+                            const resultEmoji = { success: '✅ 成功', partial: '⚠️ 部分', fail: '❌ 失败' }[r.result] || r.result;
+                            return `<tr>
+                                <td>${r.date || ''}</td>
+                                <td style="font-family:var(--font-mono)">${r.stock_code || ''}</td>
+                                <td>${r.stock_name || ''}</td>
+                                <td>${actionBadge(r.yesterday_action || '')}</td>
+                                <td style="font-family:var(--font-mono);color:${pnlColor(r.actual_return || 0)}">${formatPct(r.actual_return || 0)}</td>
+                                <td>${resultEmoji}</td>
+                            </tr>`;
+                        }).join('')}
+                    </tbody>
+                </table>`;
+            })()}
+        </div>
+
+        <hr class="divider">
+
+        <!-- AI 复盘分析 -->
+        <div class="section-label">AI 复盘分析</div>
+        ${reflections.slice(0, 5).map(r => {
+            const lessons = r.lessons || [];
+            const adjustments = typeof r.weight_adjustments === 'string' ? JSON.parse(r.weight_adjustments || '{}') : (r.weight_adjustments || {});
+            const bias = r.next_day_bias || '';
+
+            return `
+                <div class="card" style="margin-bottom:1rem;">
+                    <div style="font-size:0.875rem;font-weight:600;margin-bottom:0.75rem;">
+                        📅 ${r.date || ''}  ·  胜率 ${((r.win_rate || 0) * 100).toFixed(0)}%  ·  收益 ${(r.avg_return || 0).toFixed(2)}%
+                    </div>
+
+                    ${lessons.length > 0 ? `
+                        <div class="section-label">经验教训</div>
+                        ${lessons.map(l => `<div style="font-size:0.8125rem;color:var(--ink);padding:4px 0;border-left:2px solid var(--primary);padding-left:10px;margin-bottom:4px;">${l}</div>`).join('')}
+                    ` : ''}
+
+                    ${Object.keys(adjustments).length > 0 ? `
+                        <div class="section-label" style="margin-top:12px;">权重调整</div>
+                        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                            ${Object.entries(adjustments).map(([k, v]) => `<span style="font-size:0.75rem;padding:3px 8px;border-radius:4px;background:var(--surface-2);border:1px solid var(--border);font-family:var(--font-mono);">${k}: ${v}</span>`).join('')}
+                        </div>
+                    ` : ''}
+
+                    ${bias ? `
+                        <div style="margin-top:12px;padding:10px;background:var(--primary-light);border:1px solid var(--primary-border);border-radius:4px;">
+                            <div style="font-size:0.6875rem;font-weight:600;color:var(--primary);margin-bottom:4px;">次日策略</div>
+                            <div style="font-size:0.8125rem;color:var(--ink);line-height:1.5;">${bias}</div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }).join('')}
+
+        <hr class="divider">
+
+        <div style="text-align:center;">
+            <button class="btn btn--primary" onclick="runReview(this)">🔄 手动触发复盘</button>
+        </div>
+    `;
+});
+
+async function runReview(btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> 复盘中...';
+    const result = await postApi('/reflection/run', null, 120000);
+    if (result !== null) {
+        location.reload();
+    } else {
+        btn.disabled = false;
+        btn.innerHTML = '🔄 手动触发复盘';
+        alert('复盘失败');
+    }
+}
+</script>
+{% endblock %}
